@@ -42,7 +42,7 @@ table2.forces[2] = (x, t) -> -table2.mass * g # gravity acting on the table2 (N)
 
 ground_joint = FixedJoint(ground) # ground is fixed in space, so we use a fixed joint to attach it to the world frame
 setposition!(ground_joint, SA[0.0, 0.0]) #  position of the ground_joint
-setrotation!(ground_joint, π) # rotation of the ground_joint
+setrotation!(ground_joint, 0) # rotation of the ground_joint
 
 hinge_gr2cr1 = HingeJoint(ground, crank1)
 set_position_on_first_body!(hinge_gr2cr1, SA[-L/2, H/2])
@@ -112,6 +112,7 @@ add!(sys, connector4)
 add!(sys, table1)
 add!(sys, table2)
 
+add!(sys, ground_joint)
 add!(sys, hinge_gr2cr1)
 add!(sys, hinge_gr2cr2)
 add!(sys, hinge_gr2cr3)
@@ -219,7 +220,7 @@ initial_state[table2_θ] = θ_table2
 println("Initial positions computed")
 
 # Simulation parameters
-time_span = 0:0.01:5
+time_span = 0:0.001:2
 
 # Solve
 sol = simulate(sys, initial_state, time_span)
