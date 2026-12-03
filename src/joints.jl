@@ -206,6 +206,27 @@ function compute_kinematic_residual!(residual::Vector{Float64}, coordinates::Vec
     return nothing;
 end
 
+"""
+    hinge_attachment_points(system, joint, state) -> (q1, q2, d)
+
+Hinge attachment points on body 1 and body 2 (world coordinates) and the unit
+direction of body 2 — used for the paired ring/dot rendering.
+"""
+function hinge_attachment_points(system::MBSystem2D, joint::HingeJoint, state::AbstractVector{Float64})
+    bd1, bd2 = joint.body1, joint.body2
+    i1 = get_body_position_dofs(system, bd1)
+    i2 = get_body_position_dofs(system, bd2)
+    x1, y1, θ1 = state[i1[1]], state[i1[2]], state[i1[3]]
+    x2, y2, θ2 = state[i2[1]], state[i2[2]], state[i2[3]]
+    a1, a2 = joint.body1_hinge_point, joint.body2_hinge_point
+    q1 = Point2f(x1 + cos(θ1) * a1[1] - sin(θ1) * a1[2],
+                 y1 + sin(θ1) * a1[1] + cos(θ1) * a1[2])
+    q2 = Point2f(x2 + cos(θ2) * a2[1] - sin(θ2) * a2[2],
+                 y2 + sin(θ2) * a2[1] + cos(θ2) * a2[2])
+    d = Point2f(cos(θ2), sin(θ2))
+    return q1, q2, d
+end
+
 function get_hinge_point(system::MBSystem2D, joint::HingeJoint, state::AbstractVector{Float64})
     bd = joint.body1
     pos_dofs = get_body_position_dofs(system, bd)

@@ -155,17 +155,35 @@ Makie.@recipe(HingePlot, system, solution, joint) do scene
 end
 
 function Makie.plot!(p::HingePlot)
-    pt = Makie.lift(p.time) do t
-        get_hinge_point(p.system[], p.joint[], view(p.solution[], :, t))
-    end
-    v = visual(p.joint[])
+    joint = p.joint[]
+    system = p.system[]
+    sol = p.solution[]
+    v = visual(joint)
     st = v isa HingeVisual ? v : HingeVisual()
-    kw = _new_kw()
-    _add!(kw, :color, _pick(p.color[], st.style.color))
-    _add!(kw, :markersize, _pick(p.markersize[], st.markersize))
-    _add!(kw, :marker, _pick(p.marker[], st.marker))
-    _add!(kw, :alpha, _pick(p.alpha[], st.style.alpha))
-    Makie.scatter!(p, pt; kw...)
+
+    # both markers share the joint point: ring outside, dot inside
+    center_pt = Makie.lift(p.time) do t
+        q1, q2, _ = hinge_attachment_points(system, joint, view(sol, :, t))
+        (q1 + q2) / 2
+    end
+
+    # ring — attachment on body 1 (palette color, no fill)
+    ring_kw = _new_kw()
+    _add!(ring_kw, :color, (0.0, 0.0, 0.0, 0.0))
+    _add!(ring_kw, :strokecolor, _pick(p.color[], st.style.color))
+    _add!(ring_kw, :strokewidth, st.ring_strokewidth)
+    _add!(ring_kw, :markersize, st.ring_markersize)
+    _add!(ring_kw, :marker, _pick(p.marker[], st.marker))
+    _add!(ring_kw, :alpha, _pick(p.alpha[], st.style.alpha))
+    Makie.scatter!(p, center_pt; ring_kw...)
+
+    # dot — attachment on body 2 (own color)
+    dot_kw = _new_kw()
+    _add!(dot_kw, :color, st.dot_color)
+    _add!(dot_kw, :markersize, st.dot_markersize)
+    _add!(dot_kw, :marker, _pick(p.marker[], st.marker))
+    _add!(dot_kw, :alpha, _pick(p.alpha[], st.style.alpha))
+    Makie.scatter!(p, center_pt; dot_kw...)
     return p
 end
 

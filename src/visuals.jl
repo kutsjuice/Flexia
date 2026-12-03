@@ -194,15 +194,21 @@ end
 # ---------------------------------------------------------------------------
 
 """
-    HingeVisual(; markersize, marker, attachment, style)
+    HingeVisual(; ring_markersize, dot_markersize, ring_strokewidth, dot_color, attachment, style)
 
-Шарнир — маркер в точке соединения.
+Hinge marker pair: an unfilled ring for the attachment on body 1 and a filled
+dot for the attachment on body 2. Both are drawn at the joint point, the dot
+inside the ring, so the gap between them stays visible.
 """
 Base.@kwdef struct HingeVisual <: AbstractConnectorVisual
-    markersize::Union{Nothing,Float64} = nothing   # nothing → как в теме Makie
+    markersize::Union{Nothing,Float64} = nothing   # legacy single-marker size, unused
     marker::Any = :circle
+    ring_markersize::Float64 = 12.0                # outer ring diameter, px
+    dot_markersize::Float64 = 7.0                  # inner dot diameter, px
+    ring_strokewidth::Float64 = 1.5
+    dot_color::Any = :black
     attachment::Attachment = Attachment()
-    style::VisualStyle = VisualStyle()             # цвет из палитры, как раньше
+    style::VisualStyle = VisualStyle()             # ring color from the palette
 end
 
 """
