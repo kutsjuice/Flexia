@@ -236,12 +236,15 @@ end
 Ползун: ось (отрезок) на теле 1 плюс вытянутый прямоугольник на теле 2.
 
 Поля — прямые наследники `SliderJoint.vis_axis_length`,
-`vis_slider_length`, `vis_slider_width`.
+`vis_slider_length`, `vis_slider_width`. `axis_offset` и `prism_offset`
+сдвигают ось и ползун вдоль самой оси.
 """
 Base.@kwdef struct SliderVisual <: AbstractConnectorVisual
     axis_length::Float64 = 2.0
     slider_length::Float64 = 0.5
     slider_width::Float64 = 0.2
+    axis_offset::Float64 = 0.0                     # shift of the axis along itself
+    prism_offset::Float64 = 0.0                    # shift of the prism along the axis
     attachment::Attachment = Attachment()
     style::VisualStyle = VisualStyle()             # ось: цвет из палитры, как раньше
     prism_style::VisualStyle = VisualStyle(color = (:orange, 0.45), strokecolor = :orange)

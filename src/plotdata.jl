@@ -254,11 +254,16 @@ end
 """
 function slider_axis_points(sys::MBSystem2D, joint::SliderJoint, state::AbstractVector{Float64})
     point, d = slider_axis(sys, joint, state)
-    l = visual(joint).axis_length / 2
+    v = visual(joint)
+    l = v.axis_length / 2
+    off = v.axis_offset
+
+    cx = point[1] + off * d[1]
+    cy = point[2] + off * d[2]
 
     return [
-        Point2f(point[1] - l * d[1], point[2] - l * d[2]),
-        Point2f(point[1] + l * d[1], point[2] + l * d[2]),
+        Point2f(cx - l * d[1], cy - l * d[2]),
+        Point2f(cx + l * d[1], cy + l * d[2]),
     ]
 end
 
@@ -292,6 +297,10 @@ function slider_prism_points(sys::MBSystem2D, joint::SliderJoint, state::Abstrac
 
     # локальные углы прямоугольника + замыкающая точка
     local_corners = ((-l, -w), (l, -w), (l, w), (-l, w), (-l, -w))
+
+    # сдвиг ползуна вдоль оси
+    xpj += v.prism_offset * c
+    ypj += v.prism_offset * s
 
     return [Point2f(xpj + x * c - y * s, ypj + x * s + y * c) for (x, y) in local_corners]
 end
